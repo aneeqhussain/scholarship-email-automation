@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.env
+
+# Project Specific
+uploads/
+scholarship-email-assistant-fast/
+scholarship-email-assistant/
+data/professors.csv  # Keep sample, ignore potentially large or private data if intended
+*.log
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scholarship Email Automation</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">Scholarship Email Automation</h1>
+                <p class="subtitle">AI-Powered Professional Email Generation</p>
+            </div>
+            <div class="stats" id="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Professors</span>
+                    <span class="stat-value" id="professor-count">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">CSV Source</span>
+                    <span class="stat-value" id="csv-source">-</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Model Status</span>
+                    <span class="stat-value" id="system-status">Loading...</span>
+                </div>
+            </div>
+
+            <!-- CSV Upload Section -->
+            <div class="csv-upload-section">
+                <label for="csv-upload-input" class="csv-upload-btn">
+                    📁 Upload Custom Professor CSV
+                </label>
+                <input type="file" id="csv-upload-input" accept=".csv" style="display: none;">
+                <div class="csv-upload-status" id="csv-upload-status" style="display: none;"></div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Step 1: User Profile -->
+            <section class="card" id="step1">
+                <div class="card-header">
+                    <h2 class="card-title">1. Your Information</h2>
+                    <p class="card-description">Enter your academic profile</p>
+                </div>
+                <div class="card-body">
+                    <form id="user-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="user-name">Full Name *</label>
+                                <input type="text" id="user-name" name="name" required placeholder="John Doe">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-email">Email Address *</label>
+                                <input type="email" id="user-email" name="email" required
+                                    placeholder="john@example.com">
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="user-cgpa">CGPA *</label>
+                                <input type="text" id="user-cgpa" name="cgpa" required placeholder="3.57">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-field">Field of Study *</label>
+                                <select id="user-field" name="field" required>
+                                    <option value="">Select Field</option>
+                                    <option value="Artificial Intelligence">Artificial Intelligence</option>
+                                    <option value="Data Science">Data Science</option>
+                                    <option value="Cybersecurity">Cybersecurity</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="user-graduation">Graduation Year *</label>
+                                <input type="text" id="user-graduation" name="graduation_year" required
+                                    placeholder="2026">
+                            </div>
+                            <div class="form-group">
+                                <label for="user-university">Current University *</label>
+                                <input type="text" id="user-university" name="university" required
+                                    placeholder="Your University">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="user-projects">Projects & Achievements *</label>
+                            <textarea id="user-projects" name="projects" required rows="4"
+                                placeholder="Describe your key projects, research work, and achievements..."></textarea>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Step 2: Professor Selection -->
+            <section class="card" id="step2">
+                <div class="card-header">
+                    <h2 class="card-title">2. Select Professor</h2>
+                    <p class="card-description">Choose a professor from the database</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="field-filter">Filter by Field</label>
+                            <select id="field-filter">
+                                <option value="">All Fields</option>
+                                <option value="Artificial Intelligence">Artificial Intelligence</option>
+                                <option value="Data Science">Data Science</option>
+                                <option value="Cybersecurity">Cybersecurity</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="search-professor">Search</label>
+                            <input type="text" id="search-professor" placeholder="Search by name, university...">
+                        </div>
+                    </div>
+
+                    <div class="professor-table-container">
+                        <table class="professor-table" id="professor-table">
+                            <thead>
+                                <tr>
+                                    <th><input type="checkbox" id="select-all-professors"></th>
+                                    <th>Name</th>
+                                    <th>University</th>
+                                    <th>Department</th>
+                                    <th>Field</th>
+                                </tr>
+                            </thead>
+                            <tbody id="professor-tbody">
+                                <tr>
+                                    <td colspan="5" class="loading-row">Loading professors...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="selected-professor" id="selected-professor" style="display: none;">
+                        <h3>Selected Professors (<span id="selected-count">0</span>)</h3>
+                        <div class="professor-info" id="professor-info"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Upload Documents -->
+            <section class="card" id="step3">
+                <div class="card-header">
+                    <h2 class="card-title">3. Upload Documents</h2>
+                    <p class="card-description">Upload your application documents</p>
+                </div>
+                <div class="card-body">
+                    <form id="upload-form">
+                        <div class="upload-grid">
+                            <div class="upload-item">
+                                <label for="cv-upload" class="upload-label">
+                                    <span class="upload-icon">📄</span>
+                                    <span class="upload-text">CV / Resume *</span>
+                                    <span class="upload-hint">PDF or DOCX</span>
+                                </label>
+                                <input type="file" id="cv-upload" name="cv" accept=".pdf,.docx" required>
+                                <div class="file-name" id="cv-name"></div>
+                            </div>
+
+                            <div class="upload-item">
+                                <label for="degree-upload" class="upload-label">
+                                    <span class="upload-icon">🎓</span>
+                                    <span class="upload-text">Degree Certificate</span>
+                                    <span class="upload-hint">PDF, JPG, PNG</span>
+                                </label>
+                                <input type="file" id="degree-upload" name="degree" accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-name" id="degree-name"></div>
+                            </div>
+
+                            <div class="upload-item">
+                                <label for="transcript-upload" class="upload-label">
+                                    <span class="upload-icon">📊</span>
+                                    <span class="upload-text">Transcript</span>
+                                    <span class="upload-hint">PDF, JPG, PNG</span>
+                                </label>
+                                <input type="file" id="transcript-upload" name="transcript"
+                                    accept=".pdf,.jpg,.jpeg,.png">
+                                <div class="file-name" id="transcript-name"></div>
+                            </div>
+
+                            <div class="upload-item">
+                                <label for="proposal-upload" class="upload-label">
+                                    <span class="upload-icon">📝</span>
+                                    <span class="upload-text">Research Proposal</span>
+                                    <span class="upload-hint">PDF or DOCX</span>
+                                </label>
+                                <input type="file" id="proposal-upload" name="proposal" accept=".pdf,.docx">
+                                <div class="file-name" id="proposal-name"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-secondary" id="upload-btn">
+                            <span class="btn-text">Upload Documents</span>
+                            <span class="btn-loader" style="display: none;"></span>
+                        </button>
+
+                        <div class="upload-status" id="upload-status" style="display: none;"></div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Step 4: Email Credentials -->
+            <section class="card" id="step4">
+                <div class="card-header">
+                    <h2 class="card-title">4. Email Credentials</h2>
+                    <p class="card-description">Enter your email credentials for sending</p>
+                </div>
+                <div class="card-body">
+                    <div class="info-box">
+                        <strong>Gmail App Password Required</strong>
+                        <p>For Gmail, you need a 16-character app password. <a
+                                href="https://support.google.com/accounts/answer/185833" target="_blank">Learn how to
+                                create one</a></p>
+                    </div>
+
+                    <form id="credentials-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="sender-email">Your Email *</label>
+                                <input type="email" id="sender-email" name="sender_email" required
+                                    placeholder="your-email@gmail.com">
+                            </div>
+                            <div class="form-group">
+                                <label for="sender-password">App Password *</label>
+                                <input type="password" id="sender-password" name="sender_password" required
+                                    placeholder="16-character app password" maxlength="16">
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-secondary" id="validate-btn">
+                            <span class="btn-text">Validate Credentials</span>
+                            <span class="btn-loader" style="display: none;"></span>
+                        </button>
+
+                        <div class="validation-status" id="validation-status" style="display: none;"></div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Step 5: Generate & Send Email -->
+            <section class="card" id="step5">
+                <div class="card-header">
+                    <h2 class="card-title">5. Generate & Send Email</h2>
+                    <p class="card-description">AI-powered email generation and sending</p>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="schedule-time">🕒 Schedule Sending Time (Optional)</label>
+                            <input type="datetime-local" id="schedule-time" name="schedule_time">
+                            <p class="form-hint">Leave empty to send immediately</p>
+                        </div>
+                    </div>
+
+                    <button type="button" class="btn btn-primary" id="generate-btn">
+                        <span class="btn-text">🤖 Generate Emails with AI</span>
+                        <span class="btn-loader" style="display: none;"></span>
+                    </button>
+
+                    <div class="email-preview" id="email-preview" style="display: none;">
+                        <h3>Email Preview</h3>
+
+                        <div class="form-group">
+                            <label for="email-subject">Subject</label>
+                            <input type="text" id="email-subject" readonly>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="email-body">Body</label>
+                            <textarea id="email-body" rows="15"></textarea>
+                        </div>
+
+                        <div class="button-group">
+                            <button type="button" class="btn btn-secondary" id="regenerate-btn">
+                                <span class="btn-text">🔄 Regenerate</span>
+                            </button>
+                            <button type="button" class="btn btn-success" id="send-btn">
+                                <span class="btn-text">📧 Send Batch Emails</span>
+                                <span class="btn-loader" style="display: none;"></span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="send-status" id="send-status" style="display: none;"></div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-intro">
+                <h3>Aneeq Hussain</h3>
+                <p>AI Researcher | BSc Computer Science (Artificial Intelligence) | Gold Medalist</p>
+                <div class="footer-links">
+                    <a href="https://github.com/aneeqhussain" target="_blank">GitHub</a> |
+                    <a href="https://linkedin.com/in/aneeq-hussain" target="_blank">LinkedIn</a>
+                </div>
+            </div>
+            <p class="footer-bottom">Powered by Aneeq Hussain | Built with ❤️ for Scholarship Seekers</p>
+        </footer>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
